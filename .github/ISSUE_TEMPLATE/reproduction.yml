@@ -1,0 +1,34 @@
+name: Unexpected check result
+description: Share a false positive, missed finding or inconsistent result.
+title: "[Check] "
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic examples only. Remove private paths, client data and tokens. Follow SECURITY.md for security concerns.
+  - type: input
+    id: versions
+    attributes:
+      label: Preflight version, Python version and operating system
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Smallest sample and exact command
+      description: Include both layouts if the command compares checkouts. Mention line endings if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Which result did you expect, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual output and exit code
+      description: Redact sensitive details first.
+      render: text
+    validations:
+      required: true

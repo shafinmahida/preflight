@@ -1,0 +1,4 @@
+include preflight.py AGENTS.md CONTRIBUTING.md ROADMAP.md SECURITY.md CHANGELOG.md action.yml .gitattributes .github/workflows/ci.yml
+recursive-include tests *.py
+recursive-include examples *.md
+recursive-include docs *.md *.svg

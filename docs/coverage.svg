@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="824" height="256" viewBox="0 0 824 256" role="img" aria-labelledby="title desc">
+  <title id="title">One unchanged API guide, two different results</title>
+  <desc id="desc">At four pixels per byte, the 35-byte root leaves room for all 82 API bytes. After the root grows to 107 bytes, only 21 API bytes fit under the 128-byte limit. The last 61 bytes fall outside it.</desc>
+  <defs>
+    <pattern id="cut" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <rect width="10" height="10" fill="#ffe4d5"/>
+      <path d="M0 0V10" stroke="#f3b895" stroke-width="3"/>
+    </pattern>
+    <clipPath id="bars">
+      <rect x="34" y="65" width="512" height="50" rx="8"/>
+      <rect x="34" y="175" width="756" height="50" rx="8"/>
+    </clipPath>
+  </defs>
+  <rect width="824" height="256" fill="#f6f8fc" rx="15"/>
+  <g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#172740">
+    <text x="34" y="46" font-size="22" font-weight="700">Before</text>
+    <text x="34" y="156" font-size="22" font-weight="700">After</text>
+    <text x="546" y="42" text-anchor="middle">128 B limit</text>
+    <g clip-path="url(#bars)">
+      <rect x="34" y="65" width="140" height="50" fill="#354997"/>
+      <rect x="174" y="65" width="328" height="50" fill="#087464"/>
+      <rect x="502" y="65" width="44" height="50" fill="#dee4ef"/>
+      <rect x="34" y="175" width="428" height="50" fill="#354997"/>
+      <rect x="462" y="175" width="84" height="50" fill="#087464"/>
+      <rect x="546" y="175" width="244" height="50" fill="url(#cut)"/>
+    </g>
+    <path d="M546 50V238" stroke="#172740" stroke-dasharray="5 4" stroke-width="2"/>
+    <g text-anchor="middle" fill="white">
+      <text x="104" y="97">Root 35 B</text>
+      <text x="338" y="97">API 82 B</text>
+      <text x="248" y="207">Root 107 B</text>
+      <text x="504" y="207">21 B</text>
+    </g>
+    <text x="668" y="207" fill="#802c0f" text-anchor="middle" font-weight="700">61 B cut from API</text>
+  </g>
+</svg>
