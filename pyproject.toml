@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shafin-preflight"
+dynamic = ["version"]
+description = "Compare Codex project instruction coverage and check repository documentation locally."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+keywords = ["AGENTS.md", "Codex", "documentation", "lint", "monorepo"]
+dependencies = []
+
+[project.scripts]
+repo-preflight = "preflight_repo.cli:main"
+
+[project.urls]
+Source = "https://github.com/shafinmahida/preflight"
+Issues = "https://github.com/shafinmahida/preflight/issues"
+Documentation = "https://github.com/shafinmahida/preflight#readme"
+
+[tool.setuptools]
+packages = ["preflight_repo"]
+
+[tool.setuptools.dynamic]
+version = {attr = "preflight_repo.__version__"}
