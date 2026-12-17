@@ -1,0 +1,55 @@
+name: Check project instruction coverage
+description: 'Show which AGENTS.md files fit and fail when a change removes coverage.'
+inputs:
+  root:
+    description: Project checkout to inspect
+    default: '.'
+  directory:
+    description: Codex working directory relative to the project root
+    default: '.'
+  all-scopes:
+    description: Find every instruction directory in either checkout
+    default: 'false'
+  budget:
+    description: Cumulative project instruction limit in bytes
+    default: '32768'
+  compare:
+    description: Optional baseline checkout, relative to the workspace or absolute
+    default: ''
+  require:
+    description: Optional project-relative file that must load completely
+    default: ''
+  strict:
+    description: Fail on empty or incomplete guidance, even if unchanged
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Trace instruction files
+      shell: bash
+      env:
+        PROJECT: ${{ inputs.root }}
+        ALL_SCOPES: ${{ inputs.all-scopes }}
+        DIRECTORY: ${{ inputs.directory }}
+        BUDGET: ${{ inputs.budget }}
+        BASELINE: ${{ inputs.compare }}
+        REQUIRED: ${{ inputs.require }}
+        STRICT: ${{ inputs.strict }}
+      run: |
+        set -euo pipefail
+        args=("--budget=$BUDGET")
+        case "$ALL_SCOPES" in
+          true)
+            if [[ "$DIRECTORY" != . ]]; then echo 'Omit directory with all-scopes' >&2; exit 2; fi
+            args+=(--all-scopes) ;;
+          false) args+=("--explain=$DIRECTORY") ;;
+          *) echo 'all-scopes must be true or false' >&2; exit 2 ;;
+        esac
+        if [[ -n "$BASELINE" ]]; then args+=("--compare=$BASELINE"); fi
+        if [[ -n "$REQUIRED" ]]; then args+=("--require=$REQUIRED"); fi
+        case "$STRICT" in
+          true) args+=(--strict) ;;
+          false) ;;
+          *) echo 'strict must be true or false' >&2; exit 2 ;;
+        esac
+        python -E -s -B "$GITHUB_ACTION_PATH/preflight.py" "${args[@]}" -- "$PROJECT"
