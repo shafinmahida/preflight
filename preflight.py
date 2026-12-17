@@ -2,6 +2,7 @@
 import argparse
 import json
 import re
+import os
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -11,14 +12,22 @@ def scan(root):
     def add(path, code, severity, detail):
         findings.append(dict(path=str(path.relative_to(root)), code=code,
                              severity=severity, detail=detail))
-    for path in sorted(root.glob("*.md")):
+    paths = []
+    for directory, dirs, files in os.walk(root, followlinks=False):
+        dirs[:] = sorted(d for d in dirs if d not in {".git", "node_modules", ".venv", "venv", "dist", "build", "vendor", "__pycache__"} and not (Path(directory) / d).is_symlink())
+        paths.extend(Path(directory) / f for f in sorted(files) if f.lower().endswith(".md"))
+    for path in paths:
         if path.is_symlink() or not path.is_file():
             continue
         try:
+            if path.stat().st_size > 2_000_000:
+                add(path, "large-document", "warning", "Skipped Markdown over 2 MB")
+                continue
             content = path.read_text(encoding="utf-8")
         except (OSError, UnicodeError):
             add(path, "unreadable", "error", "Cannot read Markdown")
             continue
+        content = re.sub(r"(?ms)^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[ \t]*$", "", content)
         for target in re.findall(r"\]\(([^)\s]+)\)", content):
             target = target.strip("<>")
             if re.match(r"(?i)^(file:|[a-z]:[\\/])", target):
@@ -41,7 +50,7 @@ def scan(root):
     for name in ("README.md", "LICENSE", "CONTRIBUTING.md", "AGENTS.md"):
         if not (root / name).is_file():
             add(root / name, "missing-guidance", "warning", name + " is absent")
-    return findings
+    return sorted(findings, key=lambda f: (f["path"], f["code"], f["detail"]))
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
