@@ -23,3 +23,18 @@ class ScanTests(unittest.TestCase):
             root = Path(tmp)
             (root / "README.md").write_text("[outside](../outside.md)")
             self.assertIn("outside-root", [f["code"] for f in scan(root)])
+
+    def test_nested_and_excluded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for folder in ("docs", "node_modules"):
+                (root / folder).mkdir()
+                (root / folder / "guide.md").write_text("[missing](absent.md)")
+            paths = [f["path"] for f in scan(root) if f["code"] == "missing-link"]
+            self.assertEqual(paths, [str(Path("docs/guide.md"))])
+
+    def test_fenced_example(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "README.md").write_text("```md\n[example](missing.md)\n```\n")
+            self.assertNotIn("missing-link", [f["code"] for f in scan(root)])
